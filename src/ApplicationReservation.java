@@ -26,26 +26,34 @@ public class ApplicationReservation extends JFrame {
     private void afficherConnexion() {
         JPanel fond = new JPanel(new GridBagLayout());
         fond.setBackground(StyleInterface.FOND);
-        JPanel carte = new JPanel();
-        carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
-        carte.setBackground(Color.WHITE);
-        carte.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(StyleInterface.LIGNE), BorderFactory.createEmptyBorder(34, 38, 34, 38)));
-        JLabel marque = StyleInterface.sousTitre("RESERVATION STUDIO");
-        JLabel titre = StyleInterface.titre("Bienvenue");
-        JLabel description = StyleInterface.sousTitre("Connectez-vous pour gérer vos réservations.");
-        JPanel champEmail = StyleInterface.champ("ADRESSE E-MAIL", email);
-        JPanel champMotDePasse = StyleInterface.champ("MOT DE PASSE", motDePasse);
-        champEmail.setMaximumSize(new Dimension(400, 80));
-        champMotDePasse.setMaximumSize(new Dimension(400, 80));
+        JPanel panneau = new JPanel();
+        panneau.setLayout(new BoxLayout(panneau, BoxLayout.Y_AXIS));
+        panneau.setBackground(Color.WHITE);
+        panneau.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(StyleInterface.LIGNE),
+                BorderFactory.createEmptyBorder(25, 30, 25, 30)));
+
+        JLabel nom = StyleInterface.sousTitre("Taha Amine ER-RAFIY");
+        JLabel titre = StyleInterface.titre("Connexion");
+        JPanel champEmail = StyleInterface.champ("E-mail", email);
+        JPanel champMotDePasse = StyleInterface.champ("Mot de passe", motDePasse);
+        champEmail.setMaximumSize(new Dimension(300, 70));
+        champMotDePasse.setMaximumSize(new Dimension(300, 70));
         StyleInterface.bouton(boutonConnexion, true);
         boutonConnexion.setAlignmentX(Component.LEFT_ALIGNMENT);
-        carte.add(marque); carte.add(Box.createVerticalStrut(12));
-        carte.add(titre); carte.add(Box.createVerticalStrut(7)); carte.add(description);
-        carte.add(Box.createVerticalStrut(28)); carte.add(champEmail);
-        carte.add(Box.createVerticalStrut(18)); carte.add(champMotDePasse);
-        carte.add(Box.createVerticalStrut(22)); carte.add(boutonConnexion);
-        carte.add(Box.createVerticalStrut(12)); carte.add(message);
-        fond.add(carte);
+
+        panneau.add(nom);
+        panneau.add(Box.createVerticalStrut(10));
+        panneau.add(titre);
+        panneau.add(Box.createVerticalStrut(20));
+        panneau.add(champEmail);
+        panneau.add(Box.createVerticalStrut(12));
+        panneau.add(champMotDePasse);
+        panneau.add(Box.createVerticalStrut(18));
+        panneau.add(boutonConnexion);
+        panneau.add(Box.createVerticalStrut(8));
+        panneau.add(message);
+        fond.add(panneau);
         setContentPane(fond);
         boutonConnexion.addActionListener(e -> connecter());
     }
@@ -111,7 +119,7 @@ public class ApplicationReservation extends JFrame {
         JPanel barre = new JPanel(new BorderLayout());
         barre.setBackground(StyleInterface.BLANC);
         barre.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, StyleInterface.LIGNE), BorderFactory.createEmptyBorder(17, 28, 17, 28)));
-        JLabel marque = new JLabel("●  RESERVATION STUDIO");
+        JLabel marque = new JLabel("Taha Amine ER-RAFIY");
         marque.setFont(new Font("SansSerif", Font.BOLD, 14));
         marque.setForeground(StyleInterface.ENCRE);
         JLabel utilisateur = StyleInterface.sousTitre(role.equalsIgnoreCase("ADMIN") ? "ESPACE ADMINISTRATEUR" : "ESPACE UTILISATEUR");
