@@ -48,7 +48,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & jpackage --type app-image --input build/server --main-jar ReservationServeur.jar --main-class ReservationServer --name ReservationServeur --dest build/package --win-console
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item README.md, LICENSE, ReservationDB.sql build/package
+          Copy-Item README.md, ReservationDB.sql build/package
           Compress-Archive -Path build/package/* -DestinationPath ReservationSalles-Windows.zip
       - name: Créer les applications macOS
         if: runner.os == 'macOS'
@@ -56,7 +56,7 @@ jobs:
         run: |
           jpackage --type app-image --input build/client --main-jar ReservationClient.jar --main-class ApplicationReservation --name ReservationClient --dest build/package
           jpackage --type app-image --input build/server --main-jar ReservationServeur.jar --main-class ReservationServer --name ReservationServeur --dest build/package
-          cp README.md LICENSE ReservationDB.sql build/package/
+          cp README.md ReservationDB.sql build/package/
           printf '%s\n' '#!/bin/bash' 'cd "$(dirname "$0")"' 'exec "./ReservationServeur.app/Contents/MacOS/ReservationServeur"' > build/package/Demarrer-serveur.command
           chmod +x build/package/Demarrer-serveur.command
           ditto -c -k --sequesterRsrc --keepParent build/package ReservationSalles-macOS.zip

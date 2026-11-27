@@ -24,4 +24,4 @@ Avec un JDK 17 ou supérieur, ajouter [MySQL Connector/J](https://dev.mysql.com/
 
 Les comptes sont destinés à la démonstration ; les mots de passe et la communication réseau ne sont pas chiffrés. Le contrôle des conflits utilise des transactions et un verrouillage en base pour les opérations de l'application.
 
-**Auteur :** Taha Amine ER-RAFIY · **Licence :** MIT. MySQL Connector/J dispose de sa propre licence.
+**Auteur : Taha Amine ER-RAFIY**
