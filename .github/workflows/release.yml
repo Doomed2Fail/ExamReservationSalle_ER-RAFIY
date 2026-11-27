@@ -1,0 +1,82 @@
+name: Construire les applications Windows et macOS
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compiler le code et préparer les applications
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/classes, build/client, build/server | Out-Null
+          $sources = Get-ChildItem src/*.java | ForEach-Object { $_.FullName }
+          & javac -encoding UTF-8 --release 17 -d build/classes $sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & jar cfe build/client/ReservationClient.jar ApplicationReservation -C build/classes .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Invoke-WebRequest -Uri 'https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/9.5.0/mysql-connector-j-9.5.0.jar' -OutFile build/server/mysql-connector-j.jar
+          $hash = (Get-FileHash build/server/mysql-connector-j.jar -Algorithm SHA256).Hash
+          if ($hash -ne 'F2CA3DFAF00D4AA311470DB7EA3051962944BA0CB60005A2F75467549C39F425') { throw 'Somme de contrôle du pilote MySQL invalide' }
+          [System.IO.File]::WriteAllText('build/server-manifest.mf', "Manifest-Version: 1.0`nMain-Class: ReservationServer`nClass-Path: mysql-connector-j.jar`n`n")
+          & jar cfm build/server/ReservationServeur.jar build/server-manifest.mf -C build/classes .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Créer les applications Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & jpackage --type app-image --input build/client --main-jar ReservationClient.jar --main-class ApplicationReservation --name ReservationClient --dest build/package
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & jpackage --type app-image --input build/server --main-jar ReservationServeur.jar --main-class ReservationServer --name ReservationServeur --dest build/package --win-console
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item README.md, LICENSE, ReservationDB.sql build/package
+          Compress-Archive -Path build/package/* -DestinationPath ReservationSalles-Windows.zip
+      - name: Créer les applications macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          jpackage --type app-image --input build/client --main-jar ReservationClient.jar --main-class ApplicationReservation --name ReservationClient --dest build/package
+          jpackage --type app-image --input build/server --main-jar ReservationServeur.jar --main-class ReservationServer --name ReservationServeur --dest build/package
+          cp README.md LICENSE ReservationDB.sql build/package/
+          printf '%s\n' '#!/bin/bash' 'cd "$(dirname "$0")"' 'exec "./ReservationServeur.app/Contents/MacOS/ReservationServeur"' > build/package/Demarrer-serveur.command
+          chmod +x build/package/Demarrer-serveur.command
+          ditto -c -k --sequesterRsrc --keepParent build/package ReservationSalles-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReservationSalles-${{ matrix.platform }}
+          path: ReservationSalles-${{ matrix.platform }}.zip
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: gh release create "$TAG_NAME" artifacts/*.zip --title "$TAG_NAME" --generate-notes

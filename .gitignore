@@ -1,0 +1,7 @@
+.idea/
+*.iml
+out/
+build/
+logs.txt
+*.class
+.env
