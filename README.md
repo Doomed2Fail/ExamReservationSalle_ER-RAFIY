@@ -1,37 +1,27 @@
 # Réservation de salles
 
-Application Java Swing de gestion des réservations de salles, réalisée avec JDBC, sockets TCP, threads, sérialisation et gestion de fichiers.
+Application Java Swing de gestion de réservations de salles, avec JDBC, sockets TCP, threads et sérialisation.
 
-## Préparer la base
+## Installation
 
-Installer et démarrer MySQL Server, puis importer `ReservationDB.sql` dans MySQL. Le serveur de l'application attend par défaut la base `ReservationDB` sur `localhost:3306`.
+1. Installer et démarrer MySQL Server, puis importer `ReservationDB.sql`.
+2. Configurer si nécessaire `DB_URL`, `DB_USER` et `DB_PASSWORD` dans l'environnement du serveur. Par défaut : `jdbc:mysql://localhost:3306/ReservationDB` et utilisateur `root`.
+3. Télécharger la version pour son système depuis les [Releases](../../releases), puis démarrer le serveur et le client.
 
-Le script crée trois comptes de démonstration : `taha@example.com` / `1234` (administrateur), `amine@example.com` / `1234` et `sara@example.com` / `1234` (utilisateurs). Ces identifiants servent uniquement aux tests.
+Sur Windows : lancer `ReservationServeur/ReservationServeur.exe`, puis `ReservationClient/ReservationClient.exe`. Sur macOS : lancer `Demarrer-serveur.command`, puis `ReservationClient.app`. Le serveur et MySQL doivent rester démarrés.
 
-Configurer les variables d'environnement avant de lancer le serveur :
+## Comptes de test
 
-- `DB_URL` : adresse JDBC, par défaut `jdbc:mysql://localhost:3306/ReservationDB`.
-- `DB_USER` : nom d'utilisateur MySQL, par défaut `root`.
-- `DB_PASSWORD` : mot de passe MySQL. Ne pas publier de mot de passe réel.
+| Nom | E-mail | Mot de passe | Rôle |
+|---|---|---|---|
+| Taha | `taha@example.com` | `1234` | Administrateur |
+| Amine | `amine@example.com` | `1234` | Utilisateur |
+| Sara | `sara@example.com` | `1234` | Utilisateur |
 
-## Démarrer les applications
+## Code source
 
-Dans la page Releases, télécharger l'archive correspondant à son système et l'extraire. Démarrer d'abord **ReservationServeur**, puis **ReservationClient**. Le serveur doit rester en cours d'exécution. Les deux applications doivent pouvoir communiquer sur le port TCP 5000 ; le client se connecte à `localhost`.
+Avec un JDK 17 ou supérieur, ajouter [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) au classpath, puis lancer `ReservationServer` et `ApplicationReservation`. Les tests sont dans le dossier `tests`.
 
-Sur Windows, démarrer `ReservationServeur\ReservationServeur.exe`, puis `ReservationClient\ReservationClient.exe`. Sur macOS, lancer `Demarrer-serveur.command`, laisser le Terminal ouvert, puis ouvrir `ReservationClient.app`. Les programmes contiennent leur environnement Java. Une base MySQL fonctionnelle reste nécessaire séparément.
+Les comptes sont destinés à la démonstration ; les mots de passe et la communication réseau ne sont pas chiffrés. Le contrôle des conflits utilise des transactions et un verrouillage en base pour les opérations de l'application.
 
-## Exécuter le code source
-
-Avec un JDK 17 ou supérieur, ajouter le pilote officiel [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) au classpath, compiler les fichiers `src/*.java`, puis lancer `ReservationServer` et `ApplicationReservation` dans cet ordre. Dans IntelliJ, ajouter le JAR du connecteur comme bibliothèque du projet et configurer les variables d'environnement du serveur.
-
-## Tests
-
-Les classes du dossier `tests` vérifient les fichiers, la déconnexion, l'authentification et les réservations simultanées. `TestProjet` crée puis supprime ses données temporaires : il requiert la base et un serveur démarré avec les comptes de démonstration.
-
-## Informations
-
-Les opérations concurrentes passent par des transactions et un verrouillage des salles en base. Les écritures directes en SQL qui ne suivent pas ce protocole peuvent le contourner. La sauvegarde binaire peut être relue dans l'application sans importer les données dans la base.
-
-Projet pédagogique : les mots de passe de démonstration sont stockés en clair et la communication client-serveur n'est pas chiffrée. Ne pas utiliser ce projet avec des données sensibles ou l'exposer sur Internet.
-
-Auteur : Taha Amine ER-RAFIY. Licence MIT pour le code du projet. MySQL Connector/J est fourni dans les versions téléchargeables sous sa propre licence.
+**Auteur :** Taha Amine ER-RAFIY · **Licence :** MIT. MySQL Connector/J dispose de sa propre licence.
