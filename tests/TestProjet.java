@@ -9,9 +9,10 @@ public class TestProjet {
         }
         try {
             ReservationClient[] clients=new ReservationClient[3];
+            String[] emails={"taha@example.com", "amine@example.com", "sara@example.com"};
             for(int i=0;i<3;i++) {
                 clients[i]=new ReservationClient("localhost", args.length > 0 ? Integer.parseInt(args[0]) : 5000);
-                Response r=clients[i].envoyer(new Request("AUTH","taha@example.com","1234"));
+                Response r=clients[i].envoyer(new Request("AUTH",emails[i],"1234"));
                 if(!r.succes) throw new Exception("Authentification échouée : "+r.message);
             }
             ExecutorService executor=Executors.newFixedThreadPool(3);
@@ -41,7 +42,7 @@ public class TestProjet {
             });
             Future<Response> modification=concurrence.submit(() -> {
                 debutConcurrence.await();
-                return clients[2].envoyer(new Request("MODIFIER",reservationId,String.valueOf(salle),"2099-12-30","14:00:00","15:00:00","test modification concurrente"));
+                return clients[0].envoyer(new Request("MODIFIER",reservationId,String.valueOf(salle),"2099-12-30","14:00:00","15:00:00","test modification concurrente"));
             });
             debutConcurrence.countDown();
             Response resultatAjout=ajout.get(30,TimeUnit.SECONDS);
@@ -70,7 +71,7 @@ public class TestProjet {
             Response suppression=clients[0].envoyer(new Request("SUPPRIMER",id));
             if(!suppression.succes) throw new Exception("Suppression : "+suppression.message);
             for(ReservationClient c:clients) c.close();
-            System.out.println("Authentification, 3 clients, conflit, lecture, modification et suppression : OK");
+            System.out.println("Authentification de trois utilisateurs, trois clients, conflit, lecture, modification et suppression : OK");
         } finally {
             try(Connection c=DatabaseConnection.getConnection()) {
                 try(PreparedStatement p=c.prepareStatement("DELETE FROM Reservation WHERE idSalle=?")) { p.setInt(1,salle); p.executeUpdate(); }

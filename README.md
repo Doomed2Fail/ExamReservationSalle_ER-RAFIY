@@ -6,7 +6,7 @@ Application Java Swing de gestion des réservations de salles, réalisée avec J
 
 Installer et démarrer MySQL Server, puis importer `ReservationDB.sql` dans MySQL. Le serveur de l'application attend par défaut la base `ReservationDB` sur `localhost:3306`.
 
-Le script crée deux comptes de démonstration : `taha@example.com` / `1234` (administrateur) et `amine@example.com` / `1234` (utilisateur). Ces identifiants servent uniquement aux tests.
+Le script crée trois comptes de démonstration : `taha@example.com` / `1234` (administrateur), `amine@example.com` / `1234` et `sara@example.com` / `1234` (utilisateurs). Ces identifiants servent uniquement aux tests.
 
 Configurer les variables d'environnement avant de lancer le serveur :
 
